@@ -30,3 +30,9 @@
 *.exe
 *.out
 *.app
+
+
+data/*.bin
+data/*.log
+data/*.idx
+data/*.huf
