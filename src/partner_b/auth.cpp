@@ -1,5 +1,10 @@
 #include "../../include/storage.h"
-
+#include "../../include/auth.h"
+#include <cstring>
+#include <ctime>
+unordered_map<string, Usr_rec> usr_map;
+unordered_map<string, uint32_t> sess_map;
+unordered_map<uint32_t, deque<long long>> req_q_map;
 bool read_user(const string& usr_pth, uint32_t idx, Usr_rec& out_rec)
 {
     ifstream rd_fl(usr_pth, ios::binary);
@@ -93,5 +98,74 @@ bool loadAllUsersIntoMemory(const string& usr_pth, unordered_map<string, Usr_rec
         out_map[nm] = rec;
     }
     rd_fl.close();
+    return true;
+}
+void hash_pas(const string& pass_str, uint32_t slt_val, uint8_t hsh_out[16])
+{
+    string mix_str = "TankWars" + to_string(slt_val) + pass_str;
+    for (int a = 0; a < 16; a++)
+    {
+        hsh_out[a] = (uint8_t)(a * 31 + slt_val);
+    }
+    for (size_t i = 0; i < mix_str.size(); i++)
+    {
+        hsh_out[i % 16] = (uint8_t)(hsh_out[i % 16] * 33 + (uint8_t)mix_str[i]);
+    }
+}
+bool auth_strt(const string& use_path)
+{
+    usr_map.clear();
+    bool ok = loadAllUsersIntoMemory(use_path, usr_map);
+    if (ok)
+    {
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
+bool usr_register(const string& usr_pth, const string& usr_nm, const string& pass_str, uint32_t& id_out)
+{
+    if (usr_nm.size() == 0 || usr_nm.size() > 23 || pass_str.size() == 0)
+    {
+        return false;
+    }
+    if (usr_map.find(usr_nm) != usr_map.end())
+    {
+        return false;
+    }
+    Usr_rec rec;
+    memset(&rec, 0, sizeof(Usr_rec));
+    rec.u_id = (uint32_t)usr_map.size();
+    strncpy(rec.u_nm, usr_nm.c_str(), 23);
+    rec.rating = 1000;
+    rec.salt = (uint32_t)time(nullptr) ^ ((uint32_t)usr_map.size() * 2654435761u);
+    hash_pas(pass_str, rec.salt, rec.pw_hash);
+    bool wrote = append_usr(usr_pth, rec);
+    if (!wrote)
+    {
+        return false;
+    }
+    usr_map[usr_nm] = rec;
+    id_out = rec.u_id;
+    return true;
+}
+bool login_usr(const string& usr_nm, const string& pass_str, string& tok_out, Usr_rec& usr_out)
+{
+    unordered_map<string, Usr_rec>::iterator it = usr_map.find(usr_nm);
+    if (it == usr_map.end())
+    {
+        return false;
+    }
+    uint8_t chk_h[16];
+    hash_pas(pass_str, it->second.salt, chk_h);
+    if (memcmp(chk_h, it->second.pw_hash, 16) != 0)
+    {
+        return false;
+    }
+    tok_out = "TOK_" + to_string(it->second.u_id) + "_" + to_string((long long)time(nullptr));
+    sess_map[tok_out] = it->second.u_id;
+    usr_out = it->second;
     return true;
 }
