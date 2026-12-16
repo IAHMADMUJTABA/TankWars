@@ -169,3 +169,18 @@ bool login_usr(const string& usr_nm, const string& pass_str, string& tok_out, Us
     usr_out = it->second;
     return true;
 }
+bool chk_rtLimit(uint32_t uid_val)
+{
+    long long now_tm = (long long)time(nullptr);
+    deque<long long>& q_ref = req_q_map[uid_val];
+    while (!q_ref.empty() && (now_tm - q_ref.front()) >= 10)
+    {
+        q_ref.pop_front();
+    }
+    if (q_ref.size() >= 20)
+    {
+        return false;
+    }
+    q_ref.push_back(now_tm);
+    return true;
+}

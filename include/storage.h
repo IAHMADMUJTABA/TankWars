@@ -16,3 +16,5 @@ bool read_match(const string& mtc_pth, uint32_t idx, Match_rec& out_rec);
 bool read_wpn(const string& wpn_pth, uint32_t idx, Wpn_rec& out_wpn);
 bool read_cfg(const string& cfg_pth, Game_cfg& out_cfg);
 bool loadAllUsersIntoMemory(const string& usr_pth, unordered_map<string, Usr_rec>& out_map);
+bool appendShotToLog(const Shot_rec& shot);
+bool saveMatchIndex(const Match_rec& idx);

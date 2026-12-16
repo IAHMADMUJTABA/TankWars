@@ -337,3 +337,13 @@ bool read_cfg(const string& cfg_pth, Game_cfg& out_cfg)
         return false;
     }
 }
+bool appendShotToLog(const Shot_rec& shot)
+{
+    bool ok = append_shot("data/shots.log", shot);
+    return ok;
+}
+bool saveMatchIndex(const Match_rec& idx)
+{
+    bool ok = append_match("data/matches.idx", idx);
+    return ok;
+}
