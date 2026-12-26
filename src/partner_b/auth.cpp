@@ -184,3 +184,48 @@ bool chk_rtLimit(uint32_t uid_val)
     q_ref.push_back(now_tm);
     return true;
 }
+bool upd_winner(const string& usr_pth, uint32_t win_id)
+{
+    Usr_rec rec;
+    bool got_ok = read_user(usr_pth, win_id, rec);
+    if (!got_ok)
+    {
+        return false;
+    }
+    rec.win_ct = rec.win_ct + 1;
+    rec.rating = rec.rating + 25;
+    bool wrote = update_user(usr_pth, win_id, rec);
+    if (!wrote)
+    {
+        return false;
+    }
+    string nm_str(rec.u_nm, strnlen(rec.u_nm, sizeof(rec.u_nm)));
+    usr_map[nm_str] = rec;
+    return true;
+}
+bool upd_loser(const string& usr_pth, uint32_t los_id)
+{
+    Usr_rec rec;
+    bool got_ok = read_user(usr_pth, los_id, rec);
+    if (!got_ok)
+    {
+        return false;
+    }
+    rec.los_ct = rec.los_ct + 1;
+    if (rec.rating >= 25)
+    {
+        rec.rating = rec.rating - 25;
+    }
+    else
+    {
+        rec.rating = 0;
+    }
+    bool wrote = update_user(usr_pth, los_id, rec);
+    if (!wrote)
+    {
+        return false;
+    }
+    string nm_str(rec.u_nm, strnlen(rec.u_nm, sizeof(rec.u_nm)));
+    usr_map[nm_str] = rec;
+    return true;
+}

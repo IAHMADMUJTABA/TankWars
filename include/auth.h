@@ -13,3 +13,5 @@ bool auth_strt(const string& use_path);
 bool usr_register(const string& usr_pth, const string& usr_nm, const string& pass_str, uint32_t& id_out);
 bool login_usr(const string& usr_nm, const string& pass_str, string& tok_out, Usr_rec& usr_out);
 bool chk_rtLimit(uint32_t uid_val);
+bool upd_winner(const string& usr_pth, uint32_t win_id);
+bool upd_loser(const string& usr_pth, uint32_t los_id);

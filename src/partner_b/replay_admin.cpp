@@ -347,3 +347,74 @@ bool saveMatchIndex(const Match_rec& idx)
     bool ok = append_match("data/matches.idx", idx);
     return ok;
 }
+bool get_match_shots(uint32_t mtc_id, vector<Shot_rec>& out_vec)
+{
+    Match_rec m_rec;
+    bool ok = read_match("data/matches.idx", mtc_id, m_rec);
+    if (!ok)
+    {
+        return false;
+    }
+    ifstream rd_fl("data/shots.log", ios::binary);
+    if (!rd_fl.is_open())
+    {
+        return false;
+    }
+    rd_fl.seekg((streamoff)m_rec.st_idx, ios::beg);
+    out_vec.clear();
+    for (uint32_t ae = 0; ae < m_rec.sh_cnt; ae++)
+    {
+        Shot_rec sh_tmp;
+        rd_fl.read((char*)&sh_tmp, sizeof(Shot_rec));
+        if (!rd_fl)
+        {
+            rd_fl.close();
+            return false;
+        }
+        out_vec.push_back(sh_tmp);
+    }
+    rd_fl.close();
+    return true;
+}
+Game_cfg crnt_cfg;
+bool cfg_load(const string& pth)
+{
+    bool ok = read_cfg(pth, crnt_cfg);
+    return ok;
+}
+bool cfg_update(float gv, int wn, int dm, int bt)
+{
+    crnt_cfg.grv_val = gv;
+    crnt_cfg.wnd_max = wn;
+    crnt_cfg.bots_on = bt;
+    fstream fl("data/config.bin", ios::binary | ios::in | ios::out);
+    if (!fl.is_open())
+    {
+        return false;
+    }
+    fl.seekp(sizeof(File_hdr), ios::beg);
+    fl.write((char*)&crnt_cfg, sizeof(Game_cfg));
+    bool ok = (bool)fl;
+    fl.close();
+    if (!ok)
+    {
+        return false;
+    }
+    Wpn_rec wp;
+    bool gt = read_wpn("data/weapons.bin", 1, wp);
+    if (!gt)
+    {
+        return false;
+    }
+    wp.dmg_pt = dm;
+    fstream wf("data/weapons.bin", ios::binary | ios::in | ios::out);
+    if (!wf.is_open())
+    {
+        return false;
+    }
+    wf.seekp(sizeof(File_hdr) + sizeof(Wpn_rec), ios::beg);
+    wf.write((char*)&wp, sizeof(Wpn_rec));
+    bool rs = (bool)wf;
+    wf.close();
+    return rs;
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include "models.h"
+#include <vector>
 bool write_Hdr(ofstream& out, uint32_t rcrdS);
 bool verifyHeader(ifstream& rd, uint32_t rcd_sz);
 bool ensure_fileHdr(const string& file_path, uint32_t rcrd_sz);
@@ -18,3 +19,7 @@ bool read_cfg(const string& cfg_pth, Game_cfg& out_cfg);
 bool loadAllUsersIntoMemory(const string& usr_pth, unordered_map<string, Usr_rec>& out_map);
 bool appendShotToLog(const Shot_rec& shot);
 bool saveMatchIndex(const Match_rec& idx);
+bool get_match_shots(uint32_t mtc_id, vector<Shot_rec>& out_vec);
+extern Game_cfg crnt_cfg;
+bool cfg_load(const string& pth);
+bool cfg_update(float gv, int wn, int dm, int bt);
